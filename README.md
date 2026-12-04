@@ -1,49 +1,74 @@
 # Multi AI Agent
 
 An e-mail assistant built with LangChain and LangGraph: notebook-style lessons, a
-supervisor agent that delegates to research and writing subagents, and tools that send
-real Gmail and Google Calendar actions.
+supervisor agent that delegates to research and writing subagents, and tools that
+send real Gmail and Google Calendar actions.
 
 ## Layout
 
 ```
 src/agents_from_scratch/
 ├── agents/              # supervisor, researcher, email writer
-├── app/                 # chat UI entry point
+├── app/                 # Chainlit chat UI
 ├── config/              # settings, prompts, tool prompt templates
 ├── core/                # shared httpx client, Google OAuth, loguru setup
 ├── data/urls.py         # docs links the lessons point to
-├── tools/
-│   ├── email/           # write_email, triage_email, extras
-│   ├── calendar/        # schedule_meeting, check_calendar_availability
-│   ├── search/          # one tool per search provider
-│   └── crawl/           # Firecrawl crawl tool
+├── tools/               # email, calendar, search, and crawl tools
+├── server.py            # LangGraph Agent Server graph export
 └── main.py
 
+frontend/                # Next.js Agent Chat UI
 lessons/                 # notebook-style lessons: 01_models ... 08_evaluation
 tests/                   # schema tests and lesson smoke tests
 ```
 
-`tools/__init__.py` exposes `email_tools`, `calendar_tools`, `search_tools`,
-`crawl_tools`, and `get_all_tools()`. Each subagent imports only the group it needs.
-
 ## Quickstart
 
 ```bash
-uv sync                 # install everything in pyproject.toml
+uv sync --extra dev
 cp .env.example .env
 python lessons/01_models.py
 ```
 
-## Chat UI
+## Agent Chat UI
+
+The repository includes the [LangChain Agent Chat UI](https://github.com/langchain-ai/agent-chat-ui)
+as a Next.js frontend in `frontend/`. It connects to the existing supervisor graph
+through the LangGraph Agent Server. The original Chainlit interface remains available.
+
+### Run locally
+
+Start the graph API from the repository root:
+
+```bash
+uv run langgraph dev --no-browser
+```
+
+In a second terminal, start the frontend:
+
+```bash
+cd frontend
+cp .env.example .env.local
+corepack enable
+pnpm install
+pnpm dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). The frontend is preconfigured to
+connect to the `agent` graph at `http://127.0.0.1:2024`.
+
+The Agent Chat UI provides streaming responses, thread history, tool-call visibility,
+file uploads, and LangGraph interrupt handling for the email writer's approval step.
+The local Agent Server is intended for development; configure persistent storage and
+authentication before exposing a production deployment.
+
+### Chainlit interface
+
+The existing Chainlit chat UI is still available:
 
 ```bash
 chainlit run src/agents_from_scratch/app/chainlit.py -w
 ```
-
-The UI streams the supervisor's answers into the chat. When the supervisor reaches the
-email writer the run pauses and asks for approval; approve or reject and the graph
-continues from where it stopped.
 
 ## Configuration
 
