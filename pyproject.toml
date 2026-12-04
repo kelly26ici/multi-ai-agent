@@ -31,7 +31,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["mypy>=1.11.1", "ruff>=0.6.1"]
+dev = ["mypy>=1.11.1", "ruff>=0.6.1", "langgraph-cli[inmem]>=0.4.44"]
 
 [project.scripts]
 agents-from-scratch = "agents_from_scratch.main:main"

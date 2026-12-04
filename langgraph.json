@@ -1,0 +1,22 @@
+{
+  "$schema": "https://langgra.ph/schema.json",
+  "dependencies": [
+    "."
+  ],
+  "graphs": {
+    "agent": {
+      "path": "./src/agents_from_scratch/server.py:graph",
+      "description": "Multi AI Agent supervisor with research and email-writing subagents."
+    }
+  },
+  "env": ".env",
+  "python_version": "3.12",
+  "http": {
+    "cors": {
+      "allow_origins": [
+        "http://localhost:3000",
+        "http://127.0.0.1:3000"
+      ]
+    }
+  }
+}

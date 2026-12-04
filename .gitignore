@@ -5,3 +5,10 @@ __pycache__/
 .chainlit/
 .ruff_cache/
 .pytest_cache/
+
+# Next.js Agent Chat UI
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.env.local
+frontend/.env.*.local
