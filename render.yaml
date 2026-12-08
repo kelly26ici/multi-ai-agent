@@ -1,0 +1,25 @@
+projects:
+  - name: multi-ai-agent
+    environments:
+      - name: production
+        services:
+          - type: web
+            name: multi-ai-agent
+            runtime: python
+            region: frankfurt
+            plan: free
+            buildCommand: pip install uv && uv sync --frozen --no-dev
+            startCommand: uv run chainlit run src/agents_from_scratch/app/chainlit.py --host 0.0.0.0 --port $PORT
+            healthCheckPath: /
+            autoDeployTrigger: commit
+            envVars:
+              - key: NVIDIA__API_KEY
+                sync: false
+              - key: GOOGLE_TOKEN_JSON
+                sync: false
+              - key: CHAINLIT_AUTH_SECRET
+                generateValue: true
+              - key: CHAINLIT_DEMO_USERNAME
+                value: recruiter
+              - key: CHAINLIT_DEMO_PASSWORD
+                sync: false

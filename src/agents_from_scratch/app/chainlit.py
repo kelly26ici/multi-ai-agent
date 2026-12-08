@@ -5,6 +5,8 @@
 # =========================================================================
 
 import chainlit as cl
+import hmac
+import os
 from langchain_core.messages import AIMessageChunk, HumanMessage
 from langgraph.types import Command
 
@@ -99,3 +101,18 @@ async def resume(action: cl.Action, decision: dict) -> None:
         return
 
     await answer.send()
+
+
+
+@cl.password_auth_callback
+def auth_callback(username: str, password: str):
+    """Restrict the hosted demo before exposing Gmail/Calendar actions."""
+    expected_username = os.getenv("CHAINLIT_DEMO_USERNAME", "")
+    expected_password = os.getenv("CHAINLIT_DEMO_PASSWORD", "")
+    if not expected_username or not expected_password:
+        return None
+    if hmac.compare_digest(username, expected_username) and hmac.compare_digest(
+        password, expected_password
+    ):
+        return cl.User(identifier=username, metadata={"role": "demo"})
+    return None
